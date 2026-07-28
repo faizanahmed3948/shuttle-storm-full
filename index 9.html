@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --lime:#C8E835;--lime-dark:#9db829;--dark:#0d0d0d;--surface:#131313;
+  --card:#1a1a1a;--card2:#222;--border:#2c2c2c;--border2:#383838;
+  --white:#f0f0f0;--muted:#777;--danger:#e84545;--success:#3dd68c;--warn:#ffaa33;
+}
+html,body{background:var(--dark);color:var(--white);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;font-size:14px;}
+
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:2px solid var(--lime);padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50;}
+.hdr-txt h1{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;line-height:1;}
+.hdr-txt h1 em{color:var(--lime);font-style:normal;}
+.hdr-txt p{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;}
+.hdr-right{margin-left:auto;display:flex;gap:8px;}
+.tab-btn{background:none;border:1.5px solid var(--border2);border-radius:8px;color:var(--muted);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;padding:7px 14px;cursor:pointer;transition:all .2s;letter-spacing:.5px;text-transform:uppercase;}
+.tab-btn.on{background:var(--lime);border-color:var(--lime);color:var(--dark);}
+
+/* LAYOUT */
+.page{max-width:720px;margin:0 auto;padding:20px 16px 60px;}
+.hidden{display:none!important;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0e1a00 0%,#0d0d0d 55%);border:1.5px solid #1e2e00;border-radius:14px;padding:24px 22px 20px;margin-bottom:22px;position:relative;overflow:hidden;}
+.hero::after{content:'🏸';position:absolute;right:-8px;top:-8px;font-size:100px;opacity:.05;transform:rotate(-15deg);pointer-events:none;}
+.hero-tag{display:inline-block;background:var(--lime);color:var(--dark);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:3px;margin-bottom:10px;}
+.hero h2{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px;line-height:1.05;margin-bottom:6px;}
+.hero h2 em{color:var(--lime);font-style:normal;}
+.hero p{color:#999;font-size:12.5px;line-height:1.6;max-width:460px;}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.pill{background:#1a1a1a;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;display:flex;align-items:center;gap:5px;}
+.pill b{color:var(--lime);}
+
+/* SECTION LABEL */
+.sec{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--lime);margin:20px 0 12px;display:flex;align-items:center;gap:10px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* SESSION CARDS */
+.sess-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.day-label{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:#bbb;border-left:3px solid var(--lime);padding-left:10px;margin-bottom:8px;margin-top:4px;}
+.sess-card{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.sess-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background .2s;}
+.sess-card:hover{border-color:#444;}
+.sess-card.sel{border-color:var(--lime);background:#182000;}
+.sess-card.sel::before{background:var(--lime);}
+.sess-card.full{opacity:.4;cursor:not-allowed;}
+.s-info{flex:1;}
+.s-time{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;line-height:1;}
+.s-meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;}
+.s-badge{background:#111;border:1px solid var(--border);border-radius:6px;padding:6px 10px;text-align:center;min-width:64px;flex-shrink:0;}
+.s-badge .n{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--lime);line-height:1;}
+.s-badge .n.warn{color:var(--warn);}
+.s-badge .n.red{color:var(--danger);}
+.s-badge small{font-size:9px;color:var(--muted);display:block;}
+.s-radio{width:20px;height:20px;border:2px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;transition:all .2s;}
+.sess-card.sel .s-radio{background:var(--lime);border-color:var(--lime);color:var(--dark);}
+
+/* PROGRESS BAR */
+.prog-bar{height:4px;background:#222;border-radius:2px;margin-top:6px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--lime);border-radius:2px;transition:width .4s;}
+.prog-fill.warn{background:var(--warn);}
+.prog-fill.red{background:var(--danger);}
+
+/* FORM */
+.form-box{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
+.f-row{margin-bottom:14px;}
+.f-row:last-child{margin-bottom:0;}
+.f-row label{display:block;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.f-row input{width:100%;background:#0d0d0d;border:1.5px solid var(--border);border-radius:8px;color:var(--white);font-family:'Inter',sans-serif;font-size:13px;padding:10px 13px;outline:none;transition:border-color .2s;}
+.f-row input:focus{border-color:var(--lime);}
+.f-row input::placeholder{color:#3a3a3a;}
+.lvl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.lvl-btn{background:#0d0d0d;border:1.5px solid var(--border);border-radius:8px;color:#aaa;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;padding:10px 4px;cursor:pointer;transition:all .2s;text-align:center;}
+.lvl-btn:hover{border-color:#555;color:var(--white);}
+.lvl-btn.on{border-color:var(--lime);background:#182000;color:var(--lime);}
+
+/* BOOK BUTTON */
+.book-btn{width:100%;background:var(--lime);color:var(--dark);border:none;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;padding:15px;cursor:pointer;transition:background .2s,transform .1s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.book-btn:hover{background:#d4f040;}
+.book-btn:active{transform:scale(.98);}
+.book-btn:disabled{background:#252525;color:#444;cursor:not-allowed;}
+
+/* WA STRIP */
+.wa{background:#0d1a10;border:1.5px solid #1e3a22;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:22px;text-decoration:none;cursor:pointer;transition:border-color .2s;}
+.wa:hover{border-color:#25D366;}
+.wa-ico{font-size:28px;flex-shrink:0;}
+.wa strong{font-size:13px;color:var(--white);display:block;}
+.wa span{font-size:11px;color:var(--muted);}
+.wa-arr{margin-left:auto;color:#25D366;font-size:16px;}
+
+/* POLICY */
+.policy{background:#180000;border:1px solid #3a1212;border-radius:8px;padding:12px 14px;font-size:11.5px;color:#cc8888;line-height:1.6;margin-top:16px;}
+.policy b{color:var(--danger);}
+
+/* VENUE */
+.venue{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:16px;}
+.venue h4{font-size:9px;color:var(--lime);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.venue p{font-size:13px;color:#ccc;}
+.venue a{color:var(--lime);font-size:11px;text-decoration:none;margin-top:4px;display:inline-block;}
+.venue a:hover{text-decoration:underline;}
+
+/* ROSTER VIEW */
+.roster-head{display:grid;grid-template-columns:36px 1fr 90px 80px;gap:8px;padding:8px 14px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.roster-row{display:grid;grid-template-columns:36px 1fr 90px 80px;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);align-items:center;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.roster-row:last-child{border-bottom:none;}
+.r-num{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--lime);}
+.r-name{font-size:13px;font-weight:500;}
+.r-phone{font-size:11px;color:var(--muted);}
+.r-lvl{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;}
+.r-lvl.B{background:#182000;color:var(--lime);}
+.r-lvl.I{background:#1a1500;color:var(--warn);}
+.r-lvl.A{background:#1a0000;color:var(--danger);}
+.roster-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px;}
+.roster-title{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);}
+.roster-title h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;}
+.roster-title .cnt{font-size:11px;color:var(--muted);}
+.cnt b{color:var(--white);}
+.empty-r{padding:30px;text-align:center;color:var(--muted);font-size:12px;}
+
+/* LOADING */
+.loader{padding:40px;text-align:center;color:var(--muted);font-size:13px;}
+.spin{display:inline-block;width:24px;height:24px;border:2px solid var(--border2);border-top-color:var(--lime);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--success);color:#000;font-weight:600;font-size:13px;padding:10px 20px;border-radius:50px;transition:transform .35s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ADMIN */
+.admin-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:10px;font-family:'Inter',sans-serif;padding:4px 10px;border-radius:6px;cursor:pointer;letter-spacing:.5px;transition:all .2s;}
+.admin-btn:hover{border-color:var(--border2);color:var(--white);}
+.clear-btn{background:#1a0000;border:1px solid #3a1212;color:var(--danger);font-size:10px;font-family:'Inter',sans-serif;padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .2s;}
+.clear-btn:hover{background:#250000;}
+
+@media(max-width:480px){
+  .hero h2{font-size:26px;}
+  .hdr-txt h1{font-size:22px;}
+  .roster-head,.roster-row{grid-template-columns:30px 1fr 80px;}
+  .roster-head .rh-phone,.roster-row .r-phone{display:none;}
+  .lvl-btn{font-size:10px;padding:8px 2px;}
+}
+</style>
+</head>
+<body>
+
+<div id="root">
+<div class="loader"><div class="spin"></div><br>Loading...</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD2k0qVlDvPVBXK6_wZfD8EZuC-L4dLon8",
+  authDomain: "shuttle-storm.firebaseapp.com",
+  projectId: "shuttle-storm",
+  storageBucket: "shuttle-storm.firebasestorage.app",
+  messagingSenderId: "777328318632",
+  appId: "1:777328318632:web:210d5fa3585ae1ca8fca9d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const docRef = doc(db, "bookings", "sessions");
+
+const MAX = 24;
+const SESSIONS = [
+  {id:'sat-am', day:'Saturday', time:'10:00 AM – 12:00 PM'},
+  {id:'sat-pm', day:'Saturday', time:'12:00 PM – 2:00 PM'},
+  {id:'sun-af', day:'Sunday',   time:'2:00 PM – 4:00 PM'},
+];
+
+let bookings = {};
+let curTab = 'book';
+let selSess = null;
+let selLvl = null;
+let loading = true;
+
+// Real-time listener — all devices update instantly
+onSnapshot(docRef, (snap) => {
+  bookings = snap.exists() ? snap.data() : {};
+  loading = false;
+  render();
+}, (err) => {
+  console.error(err);
+  loading = false;
+  render();
+});
+
+async function saveData(){
+  try{ await setDoc(docRef, bookings); }
+  catch(e){ toast('Save failed — check connection','#e84545'); }
+}
+
+function spotsLeft(sid){
+  return MAX - ((bookings[sid]||[]).length);
+}
+
+function toast(msg, col){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = col||'var(--success)';
+  t.style.color = col ? '#fff' : '#000';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function getLogo(){
+  return `<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg" style="width:52px;height:52px;flex-shrink:0;">
+    <circle cx="26" cy="26" r="25" fill="#0d0d0d" stroke="#C8E835" stroke-width="2"/>
+    <text x="26" y="22" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="11" fill="#f0f0f0" letter-spacing="1">SHUTTLE</text>
+    <text x="26" y="33" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="11" fill="#C8E835" letter-spacing="1">STORM</text>
+    <text x="26" y="44" text-anchor="middle" font-size="14">🏸</text>
+  </svg>`;
+}
+
+function render(){
+  document.getElementById('root').innerHTML = buildHTML();
+  attachEvents();
+}
+
+function buildHTML(){
+  if(loading) return `<div class="loader"><div class="spin"></div><br>Connecting to live data...</div>`;
+  return `
+  ${buildHeader()}
+  <div class="page">
+    ${buildHero()}
+    <div id="book-tab" class="${curTab==='book'?'':'hidden'}">
+      ${buildBookTab()}
+    </div>
+    <div id="roster-tab" class="${curTab==='roster'?'':'hidden'}">
+      ${buildRosterTab()}
+    </div>
+  </div>`;
+}
+
+function buildHeader(){
+  return `<div class="hdr">
+    ${getLogo()}
+    <div class="hdr-txt">
+      <h1>SHUTTLE <em>STORM</em></h1>
+      <p>Badminton Club · Sharjah</p>
+    </div>
+    <div class="hdr-right">
+      <button class="tab-btn ${curTab==='book'?'on':''}" onclick="switchTab('book')">📋 Book</button>
+      <button class="tab-btn ${curTab==='roster'?'on':''}" onclick="switchTab('roster')">👥 Players</button>
+    </div>
+  </div>`;
+}
+
+function buildHero(){
+  return `<div class="hero">
+    <div class="hero-tag">⚡ Every Weekend</div>
+    <h2>PLAY. GROW.<br><em>SOCIALIZE.</em></h2>
+    <p>Reserve your spot for this weekend's sessions. Only <b style="color:var(--lime)">24 players</b> per session — courts fill fast.</p>
+    <div class="pills">
+      <div class="pill">📍 <b>Sharjah English School</b></div>
+      <div class="pill">💰 <b>15 AED</b>/person · 2hrs</div>
+      <div class="pill">🌟 All levels welcome</div>
+    </div>
+  </div>`;
+}
+
+function buildBookTab(){
+  const satSess = SESSIONS.filter(s=>s.day==='Saturday');
+  const sunSess = SESSIONS.filter(s=>s.day==='Sunday');
+  return `
+  <div class="sec">Select Your Session</div>
+  <div class="sess-wrap">
+    <div class="day-label">Saturday</div>
+    ${satSess.map(s=>buildSessCard(s)).join('')}
+    <div class="day-label" style="margin-top:8px;">Sunday</div>
+    ${sunSess.map(s=>buildSessCard(s)).join('')}
+  </div>
+  <div class="sec">Your Details</div>
+  <div class="form-box">
+    <div class="f-row">
+      <label>Full Name *</label>
+      <input id="inp-name" type="text" placeholder="e.g. Ahmed Faizan" autocomplete="name" oninput="checkBtn()">
+    </div>
+    <div class="f-row">
+      <label>WhatsApp Number (optional)</label>
+      <input id="inp-phone" type="tel" placeholder="+971 50 000 0000">
+    </div>
+    <div class="f-row">
+      <label>Skill Level *</label>
+      <div class="lvl-grid">
+        <button class="lvl-btn ${selLvl==='Beginner'?'on':''}" onclick="pickLvl('Beginner')">🟢 Beginner</button>
+        <button class="lvl-btn ${selLvl==='Intermediate'?'on':''}" onclick="pickLvl('Intermediate')">🟡 Intermediate</button>
+        <button class="lvl-btn ${selLvl==='Advanced'?'on':''}" onclick="pickLvl('Advanced')">🔴 Advanced</button>
+      </div>
+    </div>
+  </div>
+  <button class="book-btn" id="book-btn" onclick="submitBooking()" disabled>⚡ RESERVE MY SPOT — 15 AED</button>
+  <div class="venue">
+    <h4>📍 Venue</h4>
+    <p>Sharjah English School, Muweilah</p>
+    <a href="#" onclick="openLink('https://maps.app.goo.gl/uJEur6DLMaViTegB8')">Open in Google Maps →</a>
+  </div>
+  <div class="policy">
+    <b>⚠️ Cancellation Policy:</b> At least <b>24 hours' notice</b> required for cancellations.
+    Contact us on WhatsApp if you need to cancel or have questions.
+  </div>
+  <div class="wa" onclick="openLink('https://wa.me/97150498349')">
+    <div class="wa-ico">💬</div>
+    <div>
+      <strong>WhatsApp the Organiser</strong>
+      <span>+971 50 498 349 · Questions & Cancellations</span>
+    </div>
+    <div class="wa-arr">→</div>
+  </div>`;
+}
+
+function buildSessCard(s){
+  const left = spotsLeft(s.id);
+  const full = left <= 0;
+  const few = left <= 6 && left > 0;
+  const taken = (bookings[s.id]||[]).length;
+  const pct = Math.round((taken/MAX)*100);
+  const barClass = full ? 'red' : few ? 'warn' : '';
+  const numClass = full ? 'red' : few ? 'warn' : '';
+  const selClass = selSess===s.id ? 'sel' : '';
+  const fullClass = full ? 'full' : '';
+  const click = full ? '' : `onclick="pickSess('${s.id}')"`;
+  return `<div class="sess-card ${selClass} ${fullClass}" ${click}>
+    <div class="s-info">
+      <div class="s-time">${s.time}</div>
+      <div class="s-meta"><span>📅 Every ${s.day}</span><span>⏱ 2 hours</span><span>💰 15 AED</span></div>
+      <div class="prog-bar"><div class="prog-fill ${barClass}" style="width:${pct}%"></div></div>
+    </div>
+    <div class="s-badge">
+      <div class="n ${numClass}">${full ? 'FULL' : left}</div>
+      <small>${full ? '' : 'spots left'}</small>
+    </div>
+    <div class="s-radio">${selSess===s.id ? '✓' : ''}</div>
+  </div>`;
+}
+
+function buildRosterTab(){
+  return SESSIONS.map(s => {
+    const list = bookings[s.id] || [];
+    const left = MAX - list.length;
+    return `<div class="roster-wrap">
+      <div class="roster-title">
+        <h3>${s.day} · ${s.time}</h3>
+        <div class="cnt"><b>${list.length}</b>/${MAX} players · <b style="color:var(--lime)">${left}</b> open</div>
+      </div>
+      ${list.length === 0 ? `<div class="empty-r">No bookings yet — be first! 🏸</div>` : `
+      <div class="roster-head">
+        <div>#</div><div>Player</div><div class="rh-phone">Contact</div><div>Level</div>
+      </div>
+      ${list.map((b,i)=>{
+        const lvlKey = b.level[0];
+        return `<div class="roster-row">
+          <div class="r-num">${i+1}</div>
+          <div><div class="r-name">${b.name}</div></div>
+          <div class="r-phone">${b.phone||'—'}</div>
+          <div><span class="r-lvl ${lvlKey}">${b.level}</span></div>
+        </div>`;
+      }).join('')}`}
+    </div>`;
+  }).join('') + `
+  <div style="text-align:center;margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+    <button class="admin-btn" onclick="exportCSV()">⬇️ Export CSV</button>
+    <button class="clear-btn" onclick="clearAll()">🗑 Clear All (Admin)</button>
+  </div>`;
+}
+
+function attachEvents(){}
+
+function switchTab(t){
+  curTab = t;
+  render();
+  if(t==='roster') window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pickSess(id){
+  selSess = id;
+  render();
+}
+
+function pickLvl(lvl){
+  selLvl = lvl;
+  render();
+  checkBtn();
+}
+
+function checkBtn(){
+  const btn = document.getElementById('book-btn');
+  if(!btn) return;
+  const name = (document.getElementById('inp-name')||{}).value||'';
+  btn.disabled = !(selSess && selLvl && name.trim().length > 1);
+}
+
+async function submitBooking(){
+  const nameEl = document.getElementById('inp-name');
+  const phoneEl = document.getElementById('inp-phone');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
+  if(!name || !selSess || !selLvl){ toast('Please fill all required fields','#e84545'); return; }
+  if(spotsLeft(selSess) <= 0){ toast('Session is now full!','#e84545'); return; }
+
+  if(!bookings[selSess]) bookings[selSess] = [];
+
+  const dup = bookings[selSess].find(b=>b.name.toLowerCase()===name.toLowerCase());
+  if(dup){ toast('You already have a spot in this session!','#ffaa33'); return; }
+
+  bookings[selSess].push({
+    name, phone, level: selLvl,
+    ts: new Date().toLocaleString('en-GB',{timeZone:'Asia/Dubai'})
+  });
+
+  const btn = document.getElementById('book-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving...'; }
+
+  await saveData();
+
+  selSess = null; selLvl = null;
+  toast('⚡ Spot reserved! See you on court!');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function exportCSV(){
+  let csv = 'Session,#,Name,Phone,Level,Booked At\n';
+  SESSIONS.forEach(s=>{
+    (bookings[s.id]||[]).forEach((b,i)=>{
+      csv += `"${s.day} ${s.time}",${i+1},"${b.name}","${b.phone||''}","${b.level}","${b.ts}"\n`;
+    });
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'shuttle-storm-bookings.csv';
+  a.click();
+  toast('CSV downloaded!');
+}
+
+async function clearAll(){
+  if(!confirm('Clear ALL bookings? This cannot be undone.')) return;
+  bookings = {};
+  await saveData();
+  toast('All bookings cleared','#e84545');
+}
+
+function openLink(url){
+  window.open(url,'_blank');
+}
+
+// Expose functions globally for onclick handlers
+window.switchTab = switchTab;
+window.pickSess = pickSess;
+window.pickLvl = pickLvl;
+window.checkBtn = checkBtn;
+window.submitBooking = submitBooking;
+window.exportCSV = exportCSV;
+window.clearAll = clearAll;
+window.openLink = openLink;
+
+</script>
+</body>
+</html>

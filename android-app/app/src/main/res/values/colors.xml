@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lime">#C8E835</color>
+    <color name="lime_dark">#9DB829</color>
+    <color name="dark">#0D0D0D</color>
+    <color name="surface">#131313</color>
+    <color name="card">#1A1A1A</color>
+    <color name="border">#2C2C2C</color>
+    <color name="white">#F0F0F0</color>
+    <color name="muted">#777777</color>
+    <color name="danger">#E84545</color>
+    <color name="success">#3DD68C</color>
+    <color name="warn">#FFAA33</color>
+</resources>
