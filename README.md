@@ -23,6 +23,14 @@ Same rules as the original app: 3 weekly sessions, 24 players max per
 session, Beginner/Intermediate/Advanced levels, duplicate-name protection,
 admin "clear all" and CSV export.
 
+## Screenshots
+
+*(from the original web version — same look and booking flow this backend/app pair is built to match)*
+
+| Booking page | Session roster |
+|---|---|
+| ![Booking page](assets/booking-page.png) | ![Session roster](assets/session-roster.png) |
+
 ## 1. Run the Python backend
 
 ```bash
