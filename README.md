@@ -1,46 +1,43 @@
-# Shuttle Storm — Booking App (Python + Java)
+# Shuttle Storm: badminton booking app
 
-This turns the original single-file `index.html` (Firebase) version of the
-Shuttle Storm badminton booking app into two real pieces:
+Players reserve a spot in three weekly badminton sessions in Sharjah, from a
+web page or a native Android app. Both use the same Python API.
 
 ```
 shuttle-storm-full/
-├── python-backend/     ← Flask + SQLite REST API (replaces Firebase)
+├── python-backend/     ← Flask + SQLite REST API, also serves the web page
 │   ├── app.py
+│   ├── test_app.py
 │   └── requirements.txt
-└── android-app/         ← Native Android app, written in Java
-    ├── app/src/main/java/com/shuttlestorm/app/
-    │   ├── MainActivity.java
-    │   ├── ApiClient.java     ← talks to the Python API
-    │   ├── SessionAdapter.java
-    │   ├── RosterAdapter.java
-    │   ├── Session.java
-    │   └── Booking.java
-    └── app/src/main/res/      ← layouts, colors, theme (same lime/dark look)
+├── web/index.html      ← web app (plain HTML, CSS and JavaScript)
+└── android-app/        ← native Android app, written in Java
+    └── app/src/main/java/com/shuttlestorm/app/
 ```
 
-Same rules as the original app: 3 weekly sessions, 24 players max per
-session, Beginner/Intermediate/Advanced levels, duplicate-name protection,
-admin "clear all" and CSV export.
+- 3 weekly sessions, 24 players at most in each
+- Beginner, Intermediate and Advanced levels
+- One booking per name in each session
+- Phone numbers are visible only to the organiser
+- The organiser can clear all bookings and export them to CSV
 
 ## Screenshots
-
-*(from the original web version — same look and booking flow this backend/app pair is built to match)*
 
 | Booking page | Session roster |
 |---|---|
 | ![Booking page](assets/booking-page.png) | ![Session roster](assets/session-roster.png) |
 
-## 1. Run the Python backend
+## 1. Run the API and web app
 
 ```bash
 cd python-backend
 pip install -r requirements.txt
-python app.py
+ADMIN_KEY=choose-a-code python app.py
 ```
 
-This starts the API on `http://0.0.0.0:5000` and creates `shuttle_storm.db`
-(SQLite) automatically on first run. Key endpoints:
+Open `http://localhost:5000`. The SQLite database is created on the first run.
+
+`ADMIN_KEY` is the organiser's code. In the web app, open **Players** and press
+**Organiser sign-in**. If you don't set a code, organiser actions are off.
 
 | Method | Endpoint                          | Purpose                          |
 |--------|-----------------------------------|-----------------------------------|
@@ -48,15 +45,20 @@ This starts the API on `http://0.0.0.0:5000` and creates `shuttle_storm.db`
 | GET    | `/api/bookings?session_id=sat-am` | Roster for one session            |
 | GET    | `/api/bookings`                   | All rosters, grouped by session   |
 | POST   | `/api/bookings`                   | Create a booking                  |
-| DELETE | `/api/bookings`                   | Admin: clear every booking        |
-| GET    | `/api/export`                     | Admin: download bookings as CSV   |
+| DELETE | `/api/bookings`                   | Organiser: clear every booking    |
+| GET    | `/api/export`                     | Organiser: download CSV           |
+
+Organiser requests need the code in an `X-Admin-Key` header. Rosters include
+phone numbers only when that header is correct.
+
+To run the tests: `pip install pytest && pytest`
 
 ## 2. Run the Android app
 
 1. Open the `android-app` folder in **Android Studio** (it will fetch the
    Gradle wrapper and dependencies automatically on first open).
 2. Make sure the Python backend from step 1 is running.
-3. `ApiClient.java` and `MainActivity.java` both point at:
+3. `ApiClient.java` points at:
    ```java
    private static final String BASE_URL = "http://10.0.2.2:5000";
    ```
@@ -73,20 +75,3 @@ This starts the API on `http://0.0.0.0:5000` and creates `shuttle_storm.db`
 No third-party networking library is used — `ApiClient` talks to Flask with
 plain `HttpURLConnection` + the `org.json` classes already bundled with
 Android, so there's nothing extra to configure.
-
-## What matches the original web app
-
-- Same 3 sessions (Sat 10–12, Sat 12–2, Sun 2–4), same 24-player cap, same
-  15 AED price.
-- Same booking rules: name + level required, one booking per name per
-  session, session locks once full.
-- Same admin actions: clear all bookings, export CSV.
-- Same visual identity: dark background, lime-green (`#C8E835`) accents.
-
-## What's different from the Firebase version
-
-- Data lives in a local SQLite file instead of Firestore — you own the
-  database and it works fully offline from Google's services.
-- Because it's a plain REST API, any client can use it — not just the
-  Android app. The original `index.html` could even be pointed at these
-  same endpoints instead of Firebase if you want to keep both fronts.
