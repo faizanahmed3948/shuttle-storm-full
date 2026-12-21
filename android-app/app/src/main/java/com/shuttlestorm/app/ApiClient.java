@@ -93,18 +93,28 @@ public class ApiClient {
                 payload.put("level", level);
                 httpPost(BASE_URL + "/api/bookings", payload.toString());
                 postSuccess(cb, null);
-            } catch (ApiError e) {
-                postError(cb, e.getMessage());
             } catch (Exception e) {
                 postError(cb, friendlyError(e));
             }
         });
     }
 
-    public static void clearAll(Callback<Void> cb) {
+    /** Organiser only: the server refuses this unless the code is right. */
+    public static void exportCsv(String adminKey, Callback<String> cb) {
         EXECUTOR.execute(() -> {
             try {
-                httpDelete(BASE_URL + "/api/bookings");
+                postSuccess(cb, httpAdmin("GET", BASE_URL + "/api/export", adminKey));
+            } catch (Exception e) {
+                postError(cb, friendlyError(e));
+            }
+        });
+    }
+
+    /** Organiser only: the server refuses this unless the code is right. */
+    public static void clearAll(String adminKey, Callback<Void> cb) {
+        EXECUTOR.execute(() -> {
+            try {
+                httpAdmin("DELETE", BASE_URL + "/api/bookings", adminKey);
                 postSuccess(cb, null);
             } catch (Exception e) {
                 postError(cb, friendlyError(e));
@@ -137,9 +147,10 @@ public class ApiClient {
         return readResponse(conn);
     }
 
-    private static String httpDelete(String urlStr) throws IOException {
+    private static String httpAdmin(String method, String urlStr, String adminKey) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-        conn.setRequestMethod("DELETE");
+        conn.setRequestMethod(method);
+        conn.setRequestProperty("X-Admin-Key", adminKey);
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(8000);
         return readResponse(conn);
@@ -168,12 +179,13 @@ public class ApiClient {
         StringBuilder sb = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
+            while ((line = reader.readLine()) != null) sb.append(line).append('\n');
         }
         return sb.toString();
     }
 
     private static String friendlyError(Exception e) {
+        if (e instanceof ApiError) return e.getMessage(); // the server explained what went wrong
         return "Couldn't reach the server. Check your connection and try again.";
     }
 

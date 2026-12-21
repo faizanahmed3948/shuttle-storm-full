@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Bookings contain names and phone numbers: never commit them
+*.db
+*.csv
+
+# Android
+.gradle/
+build/
+local.properties
+.idea/
+*.apk
+
+.DS_Store

@@ -1,9 +1,9 @@
 package com.shuttlestorm.app;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
@@ -19,8 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-
-    private static final String BASE_URL = "http://10.0.2.2:5000"; // keep in sync with ApiClient
 
     private RecyclerView sessionsRecycler;
     private RecyclerView rosterRecycler;
@@ -108,18 +106,12 @@ public class MainActivity extends AppCompatActivity {
         btnRosterSatPm.setOnClickListener(v -> pickRosterSession("sat-pm", btnRosterSatPm));
         btnRosterSun.setOnClickListener(v -> pickRosterSession("sun-af", btnRosterSun));
 
-        findViewById(R.id.btn_export).setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(BASE_URL + "/api/export"));
-            startActivity(intent);
-        });
+        findViewById(R.id.btn_export).setOnClickListener(v ->
+                askForCode("Export bookings", "Enter the organiser code.", "Export", this::exportBookings));
 
         findViewById(R.id.btn_clear_all).setOnClickListener(v ->
-                new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setTitle("Clear ALL bookings?")
-                        .setMessage("This cannot be undone.")
-                        .setPositiveButton("Clear", (d, w) -> clearAllBookings())
-                        .setNegativeButton("Cancel", null)
-                        .show());
+                askForCode("Clear ALL bookings?", "This cannot be undone. Enter the organiser code.",
+                        "Clear", this::clearAllBookings));
 
         swipeRefresh.setOnRefreshListener(() -> {
             loadSessions();
@@ -261,8 +253,42 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void clearAllBookings() {
-        ApiClient.clearAll(new ApiClient.Callback<Void>() {
+    private interface CodeAction {
+        void run(String code);
+    }
+
+    private void askForCode(String title, String message, String button, CodeAction action) {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setView(input)
+                .setPositiveButton(button, (d, w) -> action.run(input.getText().toString().trim()))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void exportBookings(String code) {
+        ApiClient.exportCsv(code, new ApiClient.Callback<String>() {
+            @Override
+            public void onSuccess(String csv) {
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/csv");
+                share.putExtra(Intent.EXTRA_SUBJECT, "Shuttle Storm bookings");
+                share.putExtra(Intent.EXTRA_TEXT, csv);
+                startActivity(Intent.createChooser(share, "Share bookings"));
+            }
+
+            @Override
+            public void onError(String message) {
+                toast(message);
+            }
+        });
+    }
+
+    private void clearAllBookings(String code) {
+        ApiClient.clearAll(code, new ApiClient.Callback<Void>() {
             @Override
             public void onSuccess(Void result) {
                 toast("All bookings cleared");
