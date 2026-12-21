@@ -1,22 +1,18 @@
 # Shuttle Storm: badminton booking app
 
+**24 spots. Three sessions. One tap to get on court.**
+
+<p align="center">
+  <img src="assets/booking.gif" width="560" alt="A player picks a session, types a name, chooses a level and reserves a spot, then appears on the player list">
+</p>
+
 Players reserve a spot in three weekly badminton sessions in Sharjah, from a
 web page or a native Android app. Both use the same Python API.
 
-```
-shuttle-storm-full/
-├── python-backend/     ← Flask + SQLite REST API, also serves the web page
-│   ├── app.py
-│   ├── test_app.py
-│   └── requirements.txt
-├── web/index.html      ← web app (plain HTML, CSS and JavaScript)
-└── android-app/        ← native Android app, written in Java
-    └── app/src/main/java/com/shuttlestorm/app/
-```
-
-- 3 weekly sessions, 24 players at most in each
+- 3 weekly sessions (Saturday 10–12, Saturday 12–2, Sunday 2–4), 24 players
+  at most in each, 15 AED per person
 - Beginner, Intermediate and Advanced levels
-- One booking per name in each session
+- One booking per name in each session, and a session locks once it is full
 - Phone numbers are visible only to the organiser
 - The organiser can clear all bookings and export them to CSV
 
@@ -26,6 +22,56 @@ shuttle-storm-full/
 |---|---|
 | ![Booking page](assets/booking-page.png) | ![Session roster](assets/session-roster.png) |
 
+Web and Android share the same look: a dark background with lime-green
+(`#C8E835`) accents.
+
+## The last-spot problem
+
+It's Friday night and one spot is left. Two people press **Reserve** in the
+same second. Who gets it?
+
+In a simple app, both do. Each request checks, sees one free spot and books it,
+and now 25 people turn up for 24 places. Here, the server locks the booking
+list while it checks and books, so the second person gets a clear "Session is
+full". A test fires 40 bookings at once and makes sure exactly 24 get in.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    W["Web app<br>HTML, CSS, JavaScript"] --> A["REST API<br>Python and Flask"]
+    M["Android app<br>Java"] --> A
+    A --> D[("SQLite<br>bookings")]
+```
+
+```
+shuttle-storm-full/
+├── python-backend/     ← Flask + SQLite REST API, also serves the web page
+│   ├── app.py
+│   ├── test_app.py
+│   └── requirements.txt
+├── web/index.html      ← web app (plain HTML, CSS and JavaScript)
+└── android-app/        ← native Android app, written in Java
+    ├── app/src/main/java/com/shuttlestorm/app/
+    │   ├── MainActivity.java
+    │   ├── ApiClient.java     ← talks to the Python API
+    │   ├── SessionAdapter.java
+    │   ├── RosterAdapter.java
+    │   ├── Session.java
+    │   └── Booking.java
+    └── app/src/main/res/      ← layouts, colors, theme (same lime/dark look)
+```
+
+### From one file to three apps
+
+Shuttle Storm began as a single `index.html` page that saved its bookings in
+Firebase. Moving to its own API changed a few things:
+
+- Data lives in a local SQLite file instead of Firestore — you own the
+  database and it works fully offline from Google's services.
+- Because it's a plain REST API, any client can use it — not just the
+  Android app. The web page now uses the same endpoints.
+
 ## 1. Run the API and web app
 
 ```bash
@@ -34,7 +80,7 @@ pip install -r requirements.txt
 ADMIN_KEY=choose-a-code python app.py
 ```
 
-Open `http://localhost:5000`. The SQLite database is created on the first run.
+Open `http://localhost:5000`. The SQLite database (`shuttle_storm.db`) is created on the first run.
 
 `ADMIN_KEY` is the organiser's code. In the web app, open **Players** and press
 **Organiser sign-in**. If you don't set a code, organiser actions are off.
